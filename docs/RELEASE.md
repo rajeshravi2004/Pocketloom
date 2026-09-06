@@ -26,7 +26,7 @@ Keep the upload key backed up securely. Without these values the release APK and
 - Review current [target SDK policy](https://support.google.com/googleplay/android-developer/answer/11926878), 16 KB native page compatibility, SDK index notices and any pre-launch report failures.
 - Run the physical-device matrix below, TalkBack/font scaling, denial paths, airplane mode, process death, battery saver, memory pressure and corrupt/oversized input.
 - Validate actual translation downloads/removal/resumption and supported AICore summarization, each rewriting style and image description. Do not equate emulator availability with phone support.
-- Publish the repository, enable private vulnerability reporting, and provide a monitored publisher support/privacy contact. No repository or public website is created by a local build.
+- The [source repository](https://github.com/rajeshravi2004/Pocketloom) is public with private vulnerability reporting enabled. Provide a monitored publisher support/privacy contact before app distribution. No public website is created by a local build.
 - Publish the accurate privacy policy at a public HTTPS URL. Complete Data Safety using current disclosures for every bundled SDK. Do not automatically declare “no data collected” because content inference is local.
 - Complete content rating, app access, target audience, developer verification and any account-specific testing requirements in Play Console.
 - Add actual screenshots, a 512×512 icon, 1024×500 feature graphic, localized listing, release notes and support URL. Source listing is in `store/`.

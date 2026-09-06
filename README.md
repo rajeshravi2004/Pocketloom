@@ -4,6 +4,8 @@
 
 Pocketloom is an Android utility toolbox for turning photos, documents, and text into useful actions. It has no account, backend, subscriptions, advertising, or cloud inference integration. Your content is processed on your phone.
 
+Source and issue tracker: [rajeshravi2004/Pocketloom](https://github.com/rajeshravi2004/Pocketloom).
+
 **Status: 0.1.0, pre-release.** Native Kotlin / Jetpack Compose / Material 3. This is an implemented first-release codebase, not a claim of Google Play approval or completed physical-device validation. Read [release readiness](docs/RELEASE.md) and [limitations](docs/LIMITATIONS.md) before distributing it.
 
 ## What you can do

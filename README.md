@@ -8,6 +8,10 @@ Source and issue tracker: [rajeshravi2004/Pocketloom](https://github.com/rajeshr
 
 **Status: 0.1.0, pre-release.** Native Kotlin / Jetpack Compose / Material 3. This is an implemented first-release codebase, not a claim of Google Play approval or completed physical-device validation. Read [release readiness](docs/RELEASE.md) and [limitations](docs/LIMITATIONS.md) before distributing it.
 
+**[Download the Android APK](https://github.com/rajeshravi2004/Pocketloom/releases/download/v0.1.0-preview/Pocketloom-0.1.0-preview.apk)** · [Release notes and checksum](https://github.com/rajeshravi2004/Pocketloom/releases/tag/v0.1.0-preview)
+
+Requires Android 8.0 or newer. Open the downloaded APK to install; Android may ask you to allow installation from your browser or file manager. This approximately 166 MiB universal preview is signed with a local debug certificate for evaluation.
+
 ## What you can do
 
 | Tool | Implementation | Availability |

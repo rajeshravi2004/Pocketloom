@@ -1,0 +1,15 @@
+<resources>
+    <style name="Theme.Pocketloom" parent="android:style/Theme.Material.Light.NoActionBar">
+        <item name="android:fontFamily">sans</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:windowActionModeOverlay">true</item>
+        <item name="android:colorAccent">#A2E8CC</item>
+        <item name="android:windowBackground">#101C25</item>
+    </style>
+    <style name="Theme.Pocketloom.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">#101C25</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_loom</item>
+        <item name="postSplashScreenTheme">@style/Theme.Pocketloom</item>
+    </style>
+    <color name="icon_background">#101C25</color>
+</resources>

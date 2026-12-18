@@ -1,76 +1,57 @@
 <p align="center"><img src="brand/pocketloom.svg" width="100" alt="Pocketloom woven spark logo"></p>
 <h1 align="center">Pocketloom</h1>
-<p align="center">A little help. All on your phone.</p>
+<p align="center">Find anything you ever screenshotted.</p>
 
-Pocketloom is an Android utility toolbox for turning photos, documents, and text into useful actions. It has no account, backend, subscriptions, advertising, or cloud inference integration. Your content is processed on your phone.
+Most people have hundreds of screenshots: train tickets, UPI payments, addresses, Wi‑Fi passwords, OTPs, order confirmations, chat messages. They are impossible to find again, and they pile up.
 
-Source and issue tracker: [rajeshravi2004/Pocketloom](https://github.com/rajeshravi2004/Pocketloom).
+Pocketloom turns them into a **searchable, useful memory**, entirely on your phone:
 
-**Status: 0.1.0, pre-release.** Native Kotlin / Jetpack Compose / Material 3. This is an implemented first-release codebase, not a claim of Google Play approval or completed physical-device validation. Read [release readiness](docs/RELEASE.md) and [limitations](docs/LIMITATIONS.md) before distributing it.
+- **Search the words inside every screenshot.** Type “PNR”, “wifi”, “Anna Nagar” or “paid to” and get the screenshot back instantly.
+- **Collections it sorts by itself:** Travel & tickets, Payments, Orders & deliveries, Dates & events, Codes & passwords, Places, QR codes, Contacts, Links.
+- **One tap to act** on what a screenshot contains: call the number, open the address in Maps, open the link, copy the PNR / UPI ref / coupon / Wi‑Fi password, add the date to your calendar.
+- **Coming up:** tickets and invitations with a date in the next two weeks appear on the home screen, with an optional notification the day before and on the day.
+- **Cleanup:** finds expired OTP screenshots, payment confirmations older than 90 days and duplicate screenshots, and moves the ones you choose to the phone's trash, from which they can be restored for 30 days.
+- **New screenshots are read automatically** within seconds while the app is running, and in the background (battery permitting) otherwise.
 
-Requires Android 8.0 or newer.
+It works on any Android 8.0+ phone. No account, no AI model download, and **no internet permission**: the app cannot send your screenshots anywhere.
 
-## What you can do
+<p>
+<img src="docs/screenshots/02-home.png" width="200" alt="Home with Coming up and Collections">
+<img src="docs/screenshots/03-search.png" width="200" alt="Searching for 'paid to'">
+<img src="docs/screenshots/05-actions.png" width="200" alt="Quick actions for a clinic address">
+<img src="docs/screenshots/06-cleanup.png" width="200" alt="Cleanup suggestions">
+</p>
 
-| Tool | Implementation | Availability |
-| --- | --- | --- |
-| Extract text | Bundled ML Kit Latin OCR | Offline after app install |
-| Scan a receipt | OCR, conservative field extraction, manual correction | Images or pasted text; confirm before saving |
-| Understand an image | Bundled image labels + OCR; optional ML Kit image descriptions | Labels work without generative AI |
-| Summarize a document | PDF page rendering + OCR + ML Kit GenAI summarization | English, compatible AICore configuration; extraction remains usable separately |
-| Rewrite text | ML Kit GenAI rewriting | English; five supported styles; model/device dependent |
-| Translate | ML Kit local translation | English, Tamil, Hindi, Telugu, Kannada; explicit pack download |
-| Find an action | Local date/amount/contact extraction | Text, images, screenshots, PDFs; calendar editor requires confirmation |
-| QR toolkit | ZXing generation and bundled ML Kit barcode scanning | Local; PNG export; scanned values never opened automatically |
+Source and issue tracker: [rajeshravi2004/Pocketloom](https://github.com/rajeshravi2004/Pocketloom). **Status: 0.2.0, pre-release.** Native Kotlin, Jetpack Compose, Material 3.
 
-Photo capture uses the system camera application; imports use Android's photo/document pickers. Pocketloom handles Android **Share → Pocketloom** for a single image, PDF, or text. Results are transient until explicitly saved in a private Room database. Search saved text and fields, export JSON/CSV, or delete selected/all saved data. QR images export as PNG. No original document is permanently retained.
+## How it works
 
-## Screenshots and identity
-
-The identity uses a woven mint spark on deep navy, warm paper surfaces, and serif editorial headings. Source logo: [brand/pocketloom.svg](brand/pocketloom.svg). The launcher is a native adaptive vector with a monochrome layer.
-
-<p><img src="docs/screenshots/01-toolbox.png" width="240" alt="Pocketloom toolbox on Android"> <img src="docs/screenshots/02-qr.png" width="240" alt="Local QR generation"></p>
-
-Emulator captures are stored in [docs/screenshots](docs/screenshots). They are actual screens, not simulated AI results. Store-size PNG artwork is in [store/](store/).
+1. Pocketloom asks for photo access (Android 14's "selected photos" mode also works) and lists images in `Screenshots` folders through MediaStore. Settings can widen this to all photos.
+2. Each new or edited image is decoded at a bounded size and read with Google ML Kit's **bundled** text recognizer and QR/2D-code scanner. Both models ship inside the APK.
+3. A deterministic, unit-tested analyzer (`core/domain`) pulls out dates, phone numbers, emails, links, addresses with PIN codes, amounts (including when OCR drops the ₹ sign), OTPs, Wi‑Fi passwords, coupons, PNR / booking / order / UPI references and UPI IDs, then assigns topics and a short headline.
+4. The text goes into a private Room database with an FTS4 full-text index. Nothing else is stored, and no images are copied.
 
 ## Build and install
 
-Requires JDK 17, Android SDK platform 36, and build tools 35.0.0. Android 8.0 / API 26 is the minimum supported OS. Target SDK is **36**. Use Android Studio to open this directory and install the required SDK packages, or use the command line:
-
-```sh
-sdkmanager "platforms;android-36" "build-tools;35.0.0" "platform-tools"
-./gradlew :app:assembleDebug
-adb install -r app/build/outputs/apk/debug/app-debug.apk
-```
-
-On Windows use `gradlew.bat`. Set `JAVA_HOME` to a JDK 17 installation and `ANDROID_HOME` to the SDK, or set `sdk.dir` in an untracked `local.properties`. The Gradle wrapper is included. A checksummed Windows bootstrap helper, `python scripts/bootstrap.py`, downloads build tools into an ignored `.tools` directory without changing your machine-wide environment. Android CLI 23+ uses slash-separated SDK package names instead of the legacy sdkmanager format.
+Requires JDK 17, Android SDK platform 36 and build tools 35.0.0.
 
 ```sh
 ./gradlew :core:domain:test :app:lintDebug :app:assembleDebug
-./gradlew :app:connectedDebugAndroidTest   # connected emulator/device
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+./gradlew :app:connectedDebugAndroidTest   # with an emulator or device attached
 ./gradlew :app:assembleRelease :app:bundleRelease
 ```
 
-Release outputs are **unsigned** unless all four signing environment variables are supplied. Never use the debug key for Google Play. See [release instructions](docs/RELEASE.md).
+On Windows use `gradlew.bat`. `python scripts/bootstrap.py` downloads Gradle and the Android command-line tools into the ignored `.tools` folder. Release outputs are unsigned unless the four `POCKETLOOM_*` signing variables are set; see [release instructions](docs/RELEASE.md).
 
-The packaged local preview APK uses optimized release code with a debug certificate for evaluation. Its universal APK includes native libraries for multiple CPU architectures; Google Play uses the AAB to deliver device-specific splits. See `dist/BUILD-INFO.txt` in a packaged workspace for checksums and verification details.
+## Privacy
 
-## Real capability detection
+- The merged manifest has **no `INTERNET` permission** (it is explicitly removed from libraries), so neither the app nor its SDKs can upload anything.
+- Index and settings live in app-private storage; backup and device transfer are disabled. Uninstalling deletes them.
+- Deleting goes through Android's own confirmation dialog and moves items to the system trash.
 
-Pocketloom runs bundled vision operations against a small in-memory image and checks each GenAI feature through `checkFeatureStatus()` using its actual configuration. Status distinguishes available, downloadable, downloading, unavailable, and unknown. Rewriting rechecks the selected style before inference. Translation checks the actual downloaded language pair.
-
-Hardware metadata is separate from runtime/model support. OpenGL support is hardware information, not proof of GPU inference. ML Kit does not expose sufficient backend attestation here, so **NPU inference is never claimed**. A phone without Gemini Nano can still extract text, scan receipts, generate/read QR codes, and extract action candidates. No manufacturer/device allowlist is used.
-
-## Model and privacy architecture
-
-- Bundled vision models arrive in the signed app, through pinned SDK dependencies.
-- Translation model download, integrity, updates, and resumption belong to ML Kit. Downloads are user initiated and default to Wi-Fi only. Deletion is serialized with active translation.
-- GenAI downloads belong to Google AICore, with separate user disclosure of network/storage use. Shared system models cannot be deleted or measured accurately by Pocketloom.
-- No executable code downloader, arbitrary remote model URL, API key, cloud provider, or server exists in this release.
-- No app analytics are added. Google ML Kit can send SDK/device diagnostics independently of local content processing; see [PRIVACY.md](PRIVACY.md). Do not market the entire application as “100% offline.”
-
-Read [ARCHITECTURE.md](ARCHITECTURE.md), [CONTRIBUTING.md](CONTRIBUTING.md), [API research](docs/API_RESEARCH.md), and [third-party licenses](THIRD_PARTY_NOTICES.md).
+See [PRIVACY.md](PRIVACY.md), [ARCHITECTURE.md](ARCHITECTURE.md), [limitations](docs/LIMITATIONS.md) and [third-party licenses](THIRD_PARTY_NOTICES.md).
 
 ## License
 
-Pocketloom source and original branding are [MIT licensed](LICENSE). Google SDKs/model weights remain subject to Google's terms; the MIT license does not relicense them. Branding is a chosen project identity, not a trademark clearance claim.
+Pocketloom source and original branding are [MIT licensed](LICENSE). Google ML Kit SDKs and model weights remain subject to Google's terms.

@@ -1,23 +1,37 @@
 package app.pocketloom
 
 import android.app.Application
-import app.pocketloom.capabilities.AndroidCapabilityProvider
-import app.pocketloom.inference.*
-import app.pocketloom.input.InputReader
-import app.pocketloom.models.ModelManager
+import android.database.ContentObserver
+import android.net.Uri
+import android.os.Handler
+import android.os.Looper
+import android.provider.MediaStore
 import app.pocketloom.storage.*
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.SupervisorJob
 
 class PocketloomApplication : Application() {
-    val vision by lazy { VisionService() }
-    val genAi by lazy { GenAiService(this) }
-    val input by lazy { InputReader(this) }
-    val models by lazy { ModelManager(genAi) }
-    val capabilities by lazy { AndroidCapabilityProvider(this, vision, genAi) }
-    val database by lazy { PocketloomDatabase.create(this) }
+    val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    val media by lazy { MediaSource(this) }
+    val database by lazy { MemoryDatabase.create(this) }
     val preferences by lazy { Preferences(this) }
+    val reminders by lazy { Reminders(this, database, preferences) }
+    val indexer by lazy { Indexer(media, database, preferences, scope) { reminders.check() } }
 
     override fun onCreate() {
         super.onCreate()
-        input.clearTemporaryInputs()
+        reminders.createChannel()
+        Schedules.ensure(this)
+        // A new screenshot shows up in search within seconds while the app process is alive.
+        contentResolver.registerContentObserver(
+            MediaStore.Images.Media.EXTERNAL_CONTENT_URI,
+            true,
+            object : ContentObserver(Handler(Looper.getMainLooper())) {
+                override fun onChange(selfChange: Boolean, uri: Uri?) {
+                    indexer.request()
+                }
+            },
+        )
     }
 }

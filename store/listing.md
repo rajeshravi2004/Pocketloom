@@ -1,27 +1,22 @@
 # Store listing draft
 
-App name: Pocketloom: Private AI Tools
+App name: Pocketloom: Screenshot Search
 
-Short description: Scan, extract, translate and act. Useful little tools, powered by your phone.
+Short description: Search the text in your screenshots. Tickets, payments, codes, all offline.
 
 Full description:
 
-Make everyday things a little easier with Pocketloom, a toolbox of useful helpers for the things already on your phone.
+Your screenshots finally become useful. Pocketloom reads the text in every screenshot on your phone, so you can find that train ticket, payment confirmation, Wi‑Fi password or address in a second.
 
-Extract text from a photo. Capture and correct the details on a receipt. Translate text with downloaded language packs. Create a QR code. Find dates and contacts in a document and take the next step.
+• Search inside screenshots: type “PNR”, “wifi” or a shop name.
+• Smart collections: Travel & tickets, Payments, Orders, Dates & events, Codes & passwords, Places, QR codes, Contacts and Links.
+• One tap to act: call a number, open an address in Maps, open a link, copy a PNR or UPI reference, add a date to your calendar.
+• Coming up: tickets and invitations with upcoming dates, with an optional heads-up the day before.
+• Cleanup: clear expired OTPs, old payment screenshots and duplicates in one go. Removed screenshots go to the phone's trash.
+• Fully offline: Pocketloom has no internet permission. Nothing leaves your phone.
 
-On compatible devices, local generative AI can summarize English documents, rewrite a short message or describe an image. Pocketloom checks actual feature availability and tells you what is ready. Many basic tools work without advanced AI.
+Text recognition currently supports Latin script. Always check important details against the original screenshot.
 
-• No account, subscription or cloud inference API key.
-• Content processed directly on your device.
-• Camera, image, PDF, pasted text and Android Share input.
-• Review and correct results before saving them privately.
-• Export saved results and delete your data when you choose.
-• Offline translation packs for Tamil, Hindi, Telugu and Kannada, with English.
-• Open-source Kotlin app with light and dark themes.
-
-Model downloads require internet. Google ML Kit may send SDK/device diagnostics as described in the privacy policy. Generative features depend on device, system services and model availability. OCR currently supports Latin script. Always verify important extracted or generated information.
-
-Release notes: First pre-release of Pocketloom, with local vision tools, receipts, translation packs, supported-device generative tools, QR tools and private saved results.
+Release notes: Pocketloom is now a private screenshot memory: search, smart collections, quick actions, upcoming dates and cleanup.
 
 Publisher support contact, privacy policy URL and store classification must be completed by the publisher before submission.

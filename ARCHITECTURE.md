@@ -1,47 +1,44 @@
 # Architecture
 
 ```
-Compose screens → MainViewModel → local services / repositories
-                             ├─ InputReader → bounded image / PDF / text
-                             ├─ VisionService → bundled ML Kit
-                             ├─ ContentUnderstandingEngine → deterministic candidates
-                             ├─ GenAiService → ML Kit → AICore
-                             ├─ ModelManager → ML Kit / AICore
-                             ├─ PrivacyEngine → local-only execution boundary
-                             ├─ ActionGate → one-shot confirmation
-                             └─ Room / DataStore → private app storage
+Gallery (MediaStore) ──► MediaSource ──► Indexer ──► ScreenReader (ML Kit OCR + QR, bundled)
+                                           │
+                                           ├─► ScreenAnalyzer (pure Kotlin: insights, topics, dates, fingerprint)
+                                           └─► Room: screens + screens_fts (FTS4)
+                                                         │
+Compose UI ◄── MainViewModel (overview, search, cleanup) ┘
+Reminders / IndexWorker (WorkManager) ◄── periodic + after each index pass
 ```
 
 ## Modules
 
 | Module | Responsibility |
 | --- | --- |
-| `core/domain` | Android-independent types, privacy policy, single-use action gate, extraction, capability levels, model selection, inference/tool extension contracts |
-| `core/input` | Validated content URIs, 25 MB bounded import, 2,048-pixel bounded image decode, EXIF orientation, PDF render/OCR pipeline and cleanup |
-| `core/inference` | Actual ML Kit adapters, suspend execution, client lifecycle, per-feature availability checks |
-| `core/device-capabilities` | Actual runtime probes plus separate Android hardware metadata |
-| `core/model-manager` | Provider-managed translation/GenAI assets, serialized translation/removal, model registry |
-| `core/storage` | Versioned Room schema and DataStore preferences |
-| `app` | Composition root, feature catalog, ViewModel orchestration, Compose UI, share target, system action launchers |
+| `core/domain` | Android-free logic, unit tested: `ScreenAnalyzer` (dates, references, contacts, addresses, amounts, codes, topics, headline), `Fingerprint` (OCR-tolerant near-duplicate detection), `Cleanup` rules, `stripStatusBar`. |
+| `core/inference` | `ScreenReader`: one reusable ML Kit text recognizer + 2D-code scanner per batch. |
+| `core/storage` | Room `MemoryDatabase` (`screens` table, external-content FTS4 index, summary/search projections) and DataStore preferences. |
+| `app` | `MediaSource` (MediaStore listing, bounded decode, trash requests), `Indexer`, background workers, reminders, ViewModel and Compose UI. |
 
-The first release keeps eight small tools in a central catalog and ViewModel. `AiTool` and `InferenceEngine` are extension contracts; current vision operations use typed bitmap methods to avoid unsafe unbounded URI decoding. New complex tools should implement `AiTool` and be registered in a dispatch map; separate feature Gradle modules are appropriate as the app grows. Do not add empty feature modules merely to resemble an architecture chart.
+## Indexing
 
-`ModelSelector` expresses RAM/ABI/API/runtime/storage and battery-saver constraints for future app-managed alternatives. Current ML Kit models have one provider-controlled variant per configuration; the provider's feature-status API is authoritative. No fabricated RAM thresholds, NPU flags, model sizes or alternative model choices are used.
+- **Incremental.** Each pass lists the gallery, forgets ids that disappeared, and reads only new or modified (`DATE_MODIFIED`) images, newest first. Unreadable images are stored with empty text so they are not retried forever.
+- **Triggers.** A `ContentObserver` on MediaStore asks for a pass (conflated, 1.5 s settle) while the process lives; a periodic `IndexWorker` (6 h, battery not low) covers the rest; opening the app also asks for one. A mutex serialises passes.
+- **Bounded memory.** Images are decoded with `inSampleSize` so width ≤ 1600 px and ≤ 16 MP, which keeps long scrolling screenshots readable. ML Kit tasks are drained under `NonCancellable` before a bitmap is recycled.
 
-## Content lifecycle
+## Search and collections
 
-Selected content is read from a `content://` grant, copied with an enforced byte limit to private cache, decoded/processed, and deleted in `finally`. Imported PDFs are magic-header validated, limited to 20 pages, and rendered one page at a time. Text has a 50,000-character ceiling; GenAI/translation have smaller explicit bounds. Original files remain untouched. Process-death cleanup runs at next application start. Unfinished input/results can be lost on process death by design; the app does not persist sensitive drafts silently.
+`screens_fts` is an external-content FTS4 table (unicode61 tokenizer) over text, headline and file name, kept in sync by Room's triggers. User input is reduced to word prefixes (`word*`), so query syntax can never be injected. Snippets are marked with `⟦ ⟧` and highlighted in the UI.
 
-OCR text and deterministic candidates are clearly reviewable. Dates such as “tomorrow” or ambiguous numeric dates stay strings. Calendar integration delegates actual date/time selection to the user's calendar editor. Saving a receipt persists its reviewed fields separately from the editable OCR transcript; never use the OCR transcript as verified financial data.
+Lists use a `ScreenSummary` projection without the full text. Topic counts, "Coming up" (EVENTS/TRAVEL screenshots with a date in the next 14 days) and cleanup suggestions are derived in the ViewModel on a background dispatcher.
 
-## Concurrency
+## Cleanup rules
 
-Inference is launched from `viewModelScope` and uses Default/IO dispatchers. Only one foreground tool operation is accepted at a time. Google vision `Task` has no reliable cancellable inference API; a started call is drained before its bitmap/client are released, then coroutine cancellation is honored. PDF cancellation is checked between pages. This avoids recycling a bitmap still in native use. AICore futures use coroutine adapters. Translation uses a mutex shared with download/deletion so an active model cannot be removed mid-call.
+- Expired codes: screenshots with an OTP older than 1 day.
+- Old payments: PAYMENTS screenshots older than 90 days.
+- Duplicates: same set of numbers (amounts, IDs) **and** ≥ 12/16 matching MinHash values over words; the newest copy is kept. This tolerates OCR slips but never pairs two payments with different IDs.
 
-ViewModel state is observed through lifecycle-aware StateFlows. Models/data remain after process death; provider APIs reconcile actual model status after restart. Model downloading may continue in Google services if the app exits. There is no continuous camera, microphone or gallery worker.
+Removal uses `MediaStore.createTrashRequest` (Android 11+), so Android shows its own confirmation and items are recoverable for 30 days.
 
-## Security boundaries
+## Reminders
 
-Pocketloom's only exported app component is the launcher/share activity. AndroidX adds a profile-install receiver guarded by the system DUMP permission; other merged providers/services are not exported. The FileProvider is private and grants only temporary capture-cache paths. The share target accepts one supported item; URLs are text, never fetched. No arbitrary path, model URL, command or external intent is accepted from inferred text. Backup and device transfer are disabled. Room uses Android private storage and platform device encryption, not an additional app-level SQLCipher claim.
-
-The `ActionGate` stores exact staged payloads and consumes each confirmation once. Copy and explicit export taps directly authorize those actions; save, share, calendar and deletion require review dialogs. No email, payment, purchase or direct calendar write API is implemented.
+`Reminders.check()` runs after every index pass and from a periodic `ReminderWorker`. It notifies once per (screenshot, date) for dates today or tomorrow on EVENTS/TRAVEL screenshots, only when the user enabled it and granted the notification permission.

@@ -1,6 +1,6 @@
 # Release process
 
-Application ID: `app.pocketloom`. Version: 0.1.0 / code 1. Minimum API: 26. Target/compile API: 36. Branding: `brand/`, Android adaptive icon and splash resources.
+Application ID: `app.pocketloom`. Version: 0.2.0 / code 2. Minimum API: 26. Target/compile API: 36. Branding: `brand/`, Android adaptive icon and splash resources.
 
 ## Build gates
 
@@ -25,7 +25,7 @@ Keep the upload key backed up securely. Without these values the release APK and
 
 - Review current [target SDK policy](https://support.google.com/googleplay/android-developer/answer/11926878), 16 KB native page compatibility, SDK index notices and any pre-launch report failures.
 - Run the physical-device matrix below, TalkBack/font scaling, denial paths, airplane mode, process death, battery saver, memory pressure and corrupt/oversized input.
-- Validate actual translation downloads/removal/resumption and supported AICore summarization, each rewriting style and image description. Do not equate emulator availability with phone support.
+- Index real screenshots from several manufacturers and check extraction quality, background indexing and reminders on physical phones.
 - The [source repository](https://github.com/rajeshravi2004/Pocketloom) is public with private vulnerability reporting enabled. Provide a monitored publisher support/privacy contact before app distribution. No public website is created by a local build.
 - Publish the accurate privacy policy at a public HTTPS URL. Complete Data Safety using current disclosures for every bundled SDK. Do not automatically declare “no data collected” because content inference is local.
 - Complete content rating, app access, target audience, developer verification and any account-specific testing requirements in Play Console.
@@ -34,12 +34,9 @@ Keep the upload key backed up securely. Without these values the release APK and
 
 ## Device matrix
 
-| Device | Required verification | Status at creation |
+| Device | Required verification | Status |
 | --- | --- | --- |
-| API 36 Google APIs emulator | Onboarding, QR, OCR, saves, input rejection, share, settings | See generated test reports / validation record |
-| Low-end physical API 26+ | Cold start, bundled OCR, QR, denied access, low-memory fallback | Pending |
-| Mid-range Android | Translation packs, real document/camera imports, thermal/memory/battery | Pending |
-| Supported AICore phone | Feature check, explicit download, real GenAI outputs and refusal paths | Pending |
-| POCO F6 | Actual feature statuses, supported basic tools, no manufacturer assumptions | Pending |
-
-Benchmark values must be measured per operation/device. The UI exposes elapsed processing time; it does not claim initialization, battery impact or NPU timing that has not been measured.
+| API 36 Google APIs emulator | Onboarding, indexing, search, collections, actions, reminders, cleanup/trash | Done 2026-12-16 with generated screenshots (see VALIDATION.md) |
+| Low-end physical API 26–29 | Cold start, first index of 1,000+ screenshots, memory, no-trash fallback | Pending |
+| Android 14+ phone | "Selected photos" access, real screenshot folders, HEIF screenshots | Pending |
+| Large gallery (5,000+ images, "all photos") | Index time, battery, background worker limits | Pending |

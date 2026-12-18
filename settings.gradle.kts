@@ -4,4 +4,4 @@ dependencyResolutionManagement {
     repositories { google(); mavenCentral() }
 }
 rootProject.name = "Pocketloom"
-include(":app", ":core:domain", ":core:device-capabilities", ":core:inference", ":core:model-manager", ":core:input", ":core:storage")
+include(":app", ":core:domain", ":core:inference", ":core:storage")

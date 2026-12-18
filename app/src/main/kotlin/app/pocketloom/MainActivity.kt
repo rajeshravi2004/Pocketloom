@@ -7,8 +7,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
-import app.pocketloom.domain.*
-import app.pocketloom.input.InputException
+import app.pocketloom.ui.PocketloomApp
 
 class MainActivity : ComponentActivity() {
     private val model: MainViewModel by viewModels()
@@ -17,23 +16,22 @@ class MainActivity : ComponentActivity() {
         installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
-        if (savedInstanceState == null) acceptShare(intent)
+        if (savedInstanceState == null) openFrom(intent)
         setContent { PocketloomApp(model) }
     }
 
     override fun onNewIntent(intent: Intent) {
         super.onNewIntent(intent)
         setIntent(intent)
-        acceptShare(intent)
+        openFrom(intent)
     }
 
-    private fun acceptShare(intent: Intent) {
-        try {
-            (application as PocketloomApplication).input.fromShare(intent)?.let(model::receive)
-        } catch (_: InputException) {
-            model.notify(R.string.input_unsupported)
-        } catch (_: Exception) {
-            model.notify(R.string.input_permission)
-        }
+    override fun onResume() {
+        super.onResume()
+        model.refreshAccess()
+    }
+
+    private fun openFrom(intent: Intent) {
+        intent.getLongExtra(Reminders.EXTRA_OPEN, -1L).takeIf { it >= 0 }?.let(model::open)
     }
 }
